@@ -140,7 +140,7 @@ function Home()
     <main className="home-page">
       <header className="workspace-header">
         <div className="workspace-header__brand"><span className="workspace-header__mark" aria-hidden="true"></span> POMODORO<span className="workspace-header__period">.</span></div>
-        <span className="workspace-header__label">YOUR FOCUS SPACE</span>
+        <span className="workspace-header__label">A LITTLE STRUCTURE. A LOT MORE FOCUS.</span>
       </header>
       <div className="home-page__content">
         <TimerCard
@@ -170,6 +170,30 @@ function Home()
           isTimerPaused={effectiveSelectedTaskId != null ? !(taskTimers[effectiveSelectedTaskId]?.isRunning ?? false) : true}
         />
       </div>
+      <section className="focus-guide" aria-labelledby="focus-guide-title">
+        <div className="focus-guide__heading">
+          <p className="focus-guide__eyebrow">A SIMPLE WAY TO FOCUS</p>
+          <h2 id="focus-guide-title">What is Pomodoro?</h2>
+          <p>One task, one timer, one break at a time.</p>
+        </div>
+        <div className="focus-guide__steps">
+          <div className="focus-guide__step">
+            <span className="focus-guide__number">01</span>
+            <h3>Work in intervals</h3>
+            <p>Choose a task and focus for 25 minutes. That is one pomodoro.</p>
+          </div>
+          <div className="focus-guide__step">
+            <span className="focus-guide__number">02</span>
+            <h3>Take a break</h3>
+            <p>Rest for 5 minutes, then repeat. After four pomodoros, take a longer break.</p>
+          </div>
+          <div className="focus-guide__step">
+            <span className="focus-guide__number">03</span>
+            <h3>Why it helps</h3>
+            <p>Short breaks can reduce fatigue and help you recharge. The timing is a starting point, not a proven formula.</p>
+          </div>
+        </div>
+      </section>
     </main>
   )
 }
