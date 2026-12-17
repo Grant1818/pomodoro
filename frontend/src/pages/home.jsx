@@ -10,6 +10,7 @@ import {
   minutesToSeconds,
 } from '../components/timerState'
 import { useCallback, useMemo, useRef, useState } from 'react'
+import '../css/redesign.css'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '')
 
@@ -137,6 +138,10 @@ function Home()
 
   return (
     <main className="home-page">
+      <header className="workspace-header">
+        <div className="workspace-header__brand"><span className="workspace-header__mark" aria-hidden="true"></span> POMODORO<span className="workspace-header__period">.</span></div>
+        <span className="workspace-header__label">YOUR FOCUS SPACE</span>
+      </header>
       <div className="home-page__content">
         <TimerCard
           selectedTaskId={effectiveSelectedTaskId}

@@ -613,20 +613,20 @@ function TaskCard({
                 <button
                   type="button"
                   className="task-form__stepper-button"
-                  aria-label="Increase estimated pomodoros"
-                  // Increment by one using the up control.
-                  onClick={incrementPomodoros}
-                >
-                  ▲
-                </button>
-                <button
-                  type="button"
-                  className="task-form__stepper-button"
                   aria-label="Decrease estimated pomodoros"
                   // Decrement by one (clamped at minimum 1).
                   onClick={decrementPomodoros}
                 >
                   ▼
+                </button>
+                <button
+                  type="button"
+                  className="task-form__stepper-button"
+                  aria-label="Increase estimated pomodoros"
+                  // Increment by one using the up control.
+                  onClick={incrementPomodoros}
+                >
+                  ▲
                 </button>
               </div>
             </div>
