@@ -22,6 +22,7 @@
 
 .task-card__title {
   margin: 0;
+  color: #f4f6f8;
   font-size: 25px;
   line-height: 1.2;
   font-family: 'Inter', sans-serif;
@@ -688,4 +689,45 @@
 
 .task-list__count {
   font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .task-card {
+    padding: 15px 20px 18px;
+  }
+
+  .task-list__item {
+    gap: 12px;
+  }
+
+  .task-list__name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .task-list__right {
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  .task-form__input {
+    font-size: 24px;
+  }
+
+  .task-form__help-tooltip {
+    left: auto;
+    right: -36px;
+    transform: none;
+  }
+
+  .task-form__help-tooltip::after {
+    left: auto;
+    right: 39px;
+    transform: none;
+  }
+
+  .task-form__help-button:hover .task-form__help-tooltip,
+  .task-form__help-button:focus-visible .task-form__help-tooltip {
+    transform: translateY(-2px);
+  }
 }

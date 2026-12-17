@@ -396,6 +396,9 @@ function TaskCard({
         }
 
         const createdProject = await response.json()
+        if (createdProject.id == null || typeof createdProject.name !== 'string' || !createdProject.name.trim()) {
+          throw new Error('The server returned an invalid response. Reload to check whether the task was saved.')
+        }
         onSelectTask?.(createdProject.id)
         setTaskItems((prev) => [...prev, toTaskViewModel(createdProject)])
       }
@@ -550,7 +553,12 @@ function TaskCard({
               }
             }}
             placeholder="Enter your task:"
+            aria-invalid={taskNameHasError}
+            aria-describedby={taskNameHasError ? 'task-name-error' : undefined}
           />
+          {taskNameHasError && (
+            <p id="task-name-error" className="task-card__error" role="alert">Enter a task name before saving.</p>
+          )}
           <div className="task-form__estimated-pomodoros-row">
             <p className="task-form__estimated-pomodoros">Estimated Pomodoros</p>
             <button
