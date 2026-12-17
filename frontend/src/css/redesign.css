@@ -133,7 +133,7 @@
 .workspace-header__mark { border-color: #cb806c; }
 .workspace-header__period { color: #cb806c; }
 .workspace-header__label { color: #7a706b; }
-.home-page .timer-card { background: #48413f; color: #f5efea; }
+.home-page .timer-card { background: #925449; color: #f5efea; }
 .timer-card__ringtone-label { color: #ddd2cc; }
 .timer-card__ringtone-toggle, .timer-card__settings-button { color: #e9ded8; }
 .timer-card__mode-badge { background: var(--coral-accent); color: #48413f; }
