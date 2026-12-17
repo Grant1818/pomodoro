@@ -17,6 +17,8 @@ A full-stack productivity application that combines the Pomodoro Technique with 
 
 ## Features
 
+Tasks are associated with the browser that creates them and do not sync between devices or browsers. Clearing browser storage creates a new identity, so previously created tasks will no longer appear. Projects created before device isolation remain in the database but are not automatically assigned to a browser. This identifier is not an authentication mechanism.
+
 - **Project management** — Create, update, and delete projects with estimated Pomodoro counts
 - **Pomodoro tracking** — Complete Pomodoros against a project; actual vs. estimated counts are tracked automatically; time spent increments by 25 minutes per completed Pomodoro
 - **Timers** — Per-project configurable work/break timers with remaining-seconds persistence

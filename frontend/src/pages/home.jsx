@@ -1,6 +1,7 @@
 import '../css/home.css'
 import TaskCard from '../components/TaskCard'
 import ProgressSummaryCard from '../components/ProgressSummaryCard'
+import { projectFetch } from '../projectApi'
 import TimerCard from '../components/TimerCard'
 import {
   DEFAULT_BREAK_MINUTES,
@@ -116,7 +117,7 @@ function Home()
     completionInFlightRef.current.add(taskId)
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/projects/${taskId}/completePomodoro`, {
+      const response = await projectFetch(`${API_BASE_URL}/api/projects/${taskId}/completePomodoro`, {
         method: 'PUT',
       })
       if (response.ok) {

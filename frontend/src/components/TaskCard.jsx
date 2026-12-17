@@ -1,6 +1,7 @@
 import '../css/taskCard.css'
 import { useEffect, useRef, useState } from 'react'
 import trashIcon from '../assets/trash (1).png'
+import { projectFetch } from '../projectApi'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '')
 
@@ -57,7 +58,7 @@ function TaskCard({
     setErrorMessage('')
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/projects`)
+      const response = await projectFetch(`${API_BASE_URL}/api/projects`)
       if (!response.ok) {
         throw new Error('Failed to load projects')
       }
@@ -134,7 +135,7 @@ function TaskCard({
     setErrorMessage('')
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/projects`, {
+      const response = await projectFetch(`${API_BASE_URL}/api/projects`, {
         method: 'DELETE',
       })
 
@@ -184,7 +185,7 @@ function TaskCard({
     setErrorMessage('')
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/projects/${taskToDelete.id}`, {
+      const response = await projectFetch(`${API_BASE_URL}/api/projects/${taskToDelete.id}`, {
         method: 'DELETE',
       })
 
@@ -352,7 +353,7 @@ function TaskCard({
 
     try {
       if (editingTaskId !== null) {
-        const response = await fetch(`${API_BASE_URL}/api/projects/${editingTaskId}`, {
+        const response = await projectFetch(`${API_BASE_URL}/api/projects/${editingTaskId}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -382,7 +383,7 @@ function TaskCard({
           ),
         )
       } else {
-        const response = await fetch(`${API_BASE_URL}/api/projects`, {
+        const response = await projectFetch(`${API_BASE_URL}/api/projects`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

@@ -1,4 +1,5 @@
 package com.grant.pomodoro.model;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 //marks this class as a JPA entity, which means it will be mapped to a database table
@@ -17,6 +18,19 @@ public class Project
     private int actualPomodoros; //stores the actual number of pomodoros spent on the project
 
     private int totalTimeSpent; //stores the total time spent on the project in minutes
+
+    @JsonIgnore
+    private String deviceId;
+
+    public String getDeviceId()
+    {
+        return deviceId;
+    }
+
+    public void setDeviceId(String deviceId)
+    {
+        this.deviceId = deviceId;
+    }
 
     public Project() 
     {
