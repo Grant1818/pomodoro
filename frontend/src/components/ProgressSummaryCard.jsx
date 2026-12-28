@@ -13,6 +13,9 @@ function ProgressSummaryCard({
   completionPercentage,
   remainingMinutes,
   isTimerPaused = true,
+  scope,
+  onScopeChange,
+  scopeDescription,
 }) {
   const [now, setNow] = useState(new Date())
 
@@ -37,6 +40,17 @@ function ProgressSummaryCard({
 
   return (
     <section className="progress-summary-card" aria-label="Progress summary">
+      <div className="progress-summary-card__scope">
+        <span className="progress-summary-card__label">Show progress for</span>
+        <div className="progress-summary-card__switch" role="group" aria-label="Show progress for">
+          <button type="button" aria-pressed={scope === 'task'} onClick={() => onScopeChange('task')}>Selected task</button>
+          <button type="button" aria-pressed={scope === 'all'} onClick={() => onScopeChange('all')}>All tasks</button>
+        </div>
+      </div>
+      {scopeDescription && (
+        <p className="progress-summary-card__showing" aria-live="polite">{scopeDescription}</p>
+      )}
+
       <div className="progress-summary-card__row">
         <p className="progress-summary-card__label">Progress</p>
         <p className="progress-summary-card__label progress-summary-card__label--right">Completion Time</p>

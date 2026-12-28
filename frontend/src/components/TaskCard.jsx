@@ -2,6 +2,7 @@ import '../css/taskCard.css'
 import { useEffect, useRef, useState } from 'react'
 import trashIcon from '../assets/trash (1).png'
 import { projectFetch } from '../projectApi'
+import { applySavedOrder, moveTask, saveTaskOrder } from '../taskOrder'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '')
 
@@ -42,6 +43,9 @@ function TaskCard({
   const headerMenuButtonRef = useRef(null)
   const completionSnapshotRef = useRef(new Map())
   const hasCompletionSnapshotRef = useRef(false)
+  const [draggingTaskId, setDraggingTaskId] = useState(null)
+  const taskListRef = useRef(null)
+  const suppressClickRef = useRef(false)
 
   const taskItems = tasks ?? localTasks
   const setTaskItems = onTasksChange ?? setLocalTasks
@@ -64,12 +68,68 @@ function TaskCard({
       }
 
       const projects = await response.json()
-      setTaskItems(projects.map(toTaskViewModel))
+      setTaskItems(applySavedOrder(projects.map(toTaskViewModel)))
     } catch (error) {
       setErrorMessage(error.message)
     } finally {
       setIsLoading(false)
     }
+  }
+
+  const reorderTask = (taskId, toIndex) => {
+    setTaskItems((prev) => {
+      const next = moveTask(prev, taskId, toIndex)
+      if (next !== prev) saveTaskOrder(next)
+      return next
+    })
+  }
+
+  // Mouse users can drag the whole row; touch uses the handle so the page can still scroll.
+  const handleDragStart = (event, taskId) => {
+    if (event.button !== 0) return
+    const onHandle = event.target.closest('.task-list__drag-handle')
+    if (!onHandle && (event.pointerType !== 'mouse' || event.target.closest('button'))) return
+
+    const { pointerId, clientY: startY } = event
+    let isDragging = false
+
+    const handleMove = (moveEvent) => {
+      if (moveEvent.pointerId !== pointerId) return
+      if (!isDragging && Math.abs(moveEvent.clientY - startY) < 5) return
+      isDragging = true
+      setDraggingTaskId(taskId)
+
+      const otherRows = [...taskListRef.current.querySelectorAll('[data-task-id]')]
+        .filter((row) => row.dataset.taskId !== String(taskId))
+      const toIndex = otherRows.filter((row) => {
+        const { top, height } = row.getBoundingClientRect()
+        return moveEvent.clientY > top + height / 2
+      }).length
+      reorderTask(taskId, toIndex)
+    }
+
+    const handleEnd = (endEvent) => {
+      if (endEvent.pointerId !== pointerId) return
+      window.removeEventListener('pointermove', handleMove)
+      window.removeEventListener('pointerup', handleEnd)
+      window.removeEventListener('pointercancel', handleEnd)
+      setDraggingTaskId(null)
+      if (isDragging) {
+        // Stops the click that follows a drag from selecting a task.
+        suppressClickRef.current = true
+        window.setTimeout(() => { suppressClickRef.current = false }, 0)
+      }
+    }
+
+    window.addEventListener('pointermove', handleMove)
+    window.addEventListener('pointerup', handleEnd)
+    window.addEventListener('pointercancel', handleEnd)
+  }
+
+  const handleDragKeyDown = (event, taskId, index) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+    event.preventDefault()
+    reorderTask(taskId, index + (event.key === 'ArrowUp' ? -1 : 1))
   }
 
   // Increases the estimated pomodoro count by one.
@@ -662,14 +722,28 @@ function TaskCard({
 
           {/* Render saved tasks only when at least one exists. */}
           {!isLoading && taskItems.length > 0 && (
-            <div className="task-list" aria-label="Task list">
+            <div className="task-list" aria-label="Task list" ref={taskListRef}>
               {/* Each row shows task name on the left and progress on the right. */}
-              {taskItems.map((task) => (
+              {taskItems.map((task, index) => (
                 <article
                   key={task.id}
-                  className={`task-list__item${selectedTaskId === task.id ? ' task-list__item--selected' : ''}`}
-                  onClick={() => onSelectTask?.(task.id)}
+                  data-task-id={task.id}
+                  className={`task-list__item${selectedTaskId === task.id ? ' task-list__item--selected' : ''}${draggingTaskId === task.id ? ' task-list__item--dragging' : ''}`}
+                  onPointerDown={(event) => handleDragStart(event, task.id)}
+                  onClick={() => {
+                    if (!suppressClickRef.current) onSelectTask?.(task.id)
+                  }}
                 >
+                  <button
+                    type="button"
+                    className="task-list__drag-handle"
+                    aria-label={`Reorder ${task.name}. Use up and down arrow keys.`}
+                    title="Drag to reorder"
+                    onClick={(event) => event.stopPropagation()}
+                    onKeyDown={(event) => handleDragKeyDown(event, task.id, index)}
+                  >
+                    <span aria-hidden="true">⠿</span>
+                  </button>
                   <p className="task-list__name">{task.name}</p>
                   <div className="task-list__right">
                     <p className="task-list__count">

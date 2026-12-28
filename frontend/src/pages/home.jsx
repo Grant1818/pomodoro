@@ -9,10 +9,26 @@ import {
   getDefaultTimerState,
   minutesToSeconds,
 } from '../components/timerState'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import '../css/redesign.css'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '')
+
+function getTaskProgress(task, timer, workSeconds) {
+  const totalSeconds = task.estimatedPomodoros * workSeconds
+  const remainingPomodoros = task.estimatedPomodoros - task.completedPomodoros
+  if (remainingPomodoros <= 0) {
+    return { doneSeconds: totalSeconds, totalSeconds, remainingMinutes: 0 }
+  }
+
+  // A break doesn't count towards the next pomodoro.
+  const sessionSecondsLeft = timer?.mode === 'work' ? timer.secondsRemaining : workSeconds
+  return {
+    doneSeconds: task.completedPomodoros * workSeconds + Math.max(0, workSeconds - sessionSecondsLeft),
+    totalSeconds,
+    remainingMinutes: Math.ceil(sessionSecondsLeft / 60) + (remainingPomodoros - 1) * (workSeconds / 60),
+  }
+}
 
 function Home() 
 {
@@ -35,9 +51,7 @@ function Home()
   const workSeconds = minutesToSeconds(workDurationMinutes)
 
   const selectedTask = tasks.find((t) => t.id === effectiveSelectedTaskId) ?? null
-  const selectedTimer = effectiveSelectedTaskId != null
-    ? taskTimers[effectiveSelectedTaskId] || getDefaultTimerState(workSeconds)
-    : null
+  const [progressScope, setProgressScope] = useState('task')
 
   const handleSelectTask = useCallback((nextTaskId) => {
     setTaskTimers((prev) => {
@@ -65,49 +79,17 @@ function Home()
     setSelectedTaskId(nextTaskId)
   }, [effectiveSelectedTaskId])
 
-  // Completion percentage is specific to the selected task and updates every minute
-  // based on active work-session progress.
-  const completionPercentage = useMemo(() => {
-    if (!selectedTask || selectedTask.estimatedPomodoros === 0) {
-      return 0
-    }
+  const tasksInScope = progressScope === 'all' ? tasks : selectedTask ? [selectedTask] : []
+  const progress = tasksInScope.map((task) => getTaskProgress(task, taskTimers[task.id], workSeconds))
+  const doneSeconds = progress.reduce((sum, item) => sum + item.doneSeconds, 0)
+  const totalSeconds = progress.reduce((sum, item) => sum + item.totalSeconds, 0)
+  const completionPercentage = totalSeconds ? Math.min(100, Math.round((doneSeconds / totalSeconds) * 100)) : 0
+  const remainingMinutes = progress.reduce((sum, item) => sum + item.remainingMinutes, 0)
 
-    const completedFromFinishedPomodoros = selectedTask.completedPomodoros * workSeconds
-    const currentWorkProgressSeconds =
-      selectedTimer && selectedTimer.mode === 'work'
-        ? workSeconds - selectedTimer.secondsRemaining
-        : 0
-    const totalEstimatedSeconds = selectedTask.estimatedPomodoros * workSeconds
-
-    return Math.min(
-      100,
-      Math.round(
-        ((completedFromFinishedPomodoros + currentWorkProgressSeconds) / totalEstimatedSeconds) * 100,
-      ),
-    )
-  }, [selectedTask, selectedTimer, workSeconds])
-
-  // Remaining work minutes for the selected task, using live timer data for the current session.
-  const remainingMinutes = useMemo(() => {
-    if (!selectedTask) {
-      return 0
-    }
-    const remainingPomodoros = Math.max(
-      0,
-      selectedTask.estimatedPomodoros - selectedTask.completedPomodoros,
-    )
-    const currentTimer = selectedTimer
-
-    // During a break the current pomodoro count hasn't changed yet, so count all remaining.
-    if (!currentTimer || currentTimer.mode === 'break') {
-      return remainingPomodoros * workDurationMinutes
-    }
-
-    // Current session is one of the remaining pomodoros; use its live seconds for accuracy.
-    const currentSessionMinutes = Math.ceil(currentTimer.secondsRemaining / 60)
-    const laterPomodoros = Math.max(0, remainingPomodoros - 1)
-    return currentSessionMinutes + laterPomodoros * workDurationMinutes
-  }, [selectedTask, selectedTimer, workDurationMinutes])
+  let scopeDescription = selectedTask ? `Showing: ${selectedTask.name}` : ''
+  if (progressScope === 'all' && tasks.length > 0) {
+    scopeDescription = `Showing: all ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'} combined`
+  }
 
   // Called by TimerCard when a 25-minute work session ends for a task.
   const handlePomodoroComplete = useCallback(async (taskId) => {
@@ -165,6 +147,9 @@ function Home()
           workDurationMinutes={workDurationMinutes}
         />
         <ProgressSummaryCard
+          scope={progressScope}
+          onScopeChange={setProgressScope}
+          scopeDescription={scopeDescription}
           completionPercentage={completionPercentage}
           remainingMinutes={remainingMinutes}
           isTimerPaused={effectiveSelectedTaskId != null ? !(taskTimers[effectiveSelectedTaskId]?.isRunning ?? false) : true}
