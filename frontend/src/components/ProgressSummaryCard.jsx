@@ -35,7 +35,12 @@ function ProgressSummaryCard({
     }
 
     const estimatedDoneTime = new Date(now.getTime() + remainingMinutes * 60000)
-    return formatClockTime(estimatedDoneTime)
+    if (estimatedDoneTime.toDateString() === now.toDateString()) {
+      return formatClockTime(estimatedDoneTime)
+    }
+
+    const dateLabel = estimatedDoneTime.toLocaleDateString([], { month: 'short', day: 'numeric' })
+    return `${dateLabel}, ${formatClockTime(estimatedDoneTime)}`
   }, [now, remainingMinutes])
 
   return (

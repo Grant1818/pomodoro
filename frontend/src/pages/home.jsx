@@ -86,10 +86,7 @@ function Home()
   const completionPercentage = totalSeconds ? Math.min(100, Math.round((doneSeconds / totalSeconds) * 100)) : 0
   const remainingMinutes = progress.reduce((sum, item) => sum + item.remainingMinutes, 0)
 
-  let scopeDescription = selectedTask ? `Showing: ${selectedTask.name}` : ''
-  if (progressScope === 'all' && tasks.length > 0) {
-    scopeDescription = `Showing: all ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'} combined`
-  }
+  const scopeDescription = progressScope === 'task' && selectedTask ? `Showing: ${selectedTask.name}` : ''
 
   // Called by TimerCard when a 25-minute work session ends for a task.
   const handlePomodoroComplete = useCallback(async (taskId) => {
