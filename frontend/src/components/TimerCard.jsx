@@ -174,25 +174,38 @@ function TimerCard({
     }
   }, [isSettingsOpen])
 
+  const timerRef = useRef(timer)
+  useEffect(() => {
+    timerRef.current = timer
+  })
+
   // Tick the selected task's timer once per second while it is running.
   useEffect(() => {
     if (!timer.isRunning) {
       return
     }
 
-    const timerId = window.setInterval(() => {
+    let lastTick = Date.now()
+
+    const tick = () => {
+      // Background tabs throttle intervals, so count wall-clock time rather than ticks.
+      const elapsedSeconds = Math.floor((Date.now() - lastTick) / 1000)
+      if (elapsedSeconds < 1) {
+        return
+      }
+      lastTick += elapsedSeconds * 1000
+
       if (hasSelection) {
-        let shouldPlayRingtone = false
-        let shouldRecordPomodoro = false
+        // Read outside the updater, which React may run later.
+        const finished = timerRef.current.secondsRemaining <= elapsedSeconds
+        const finishedWork = finished && timerRef.current.mode === 'work'
 
         onTaskTimersChange((prev) => {
           const current = prev[selectedTaskId] || getDefaultTimerState(workSeconds)
 
-          if (current.secondsRemaining <= 1) {
-            shouldPlayRingtone = true
+          if (current.secondsRemaining <= elapsedSeconds) {
             if (current.mode === 'work') {
-              // Work session ended: switch to break and record completion once.
-              shouldRecordPomodoro = true
+              // Work session ended: switch to break.
               return {
                 ...prev,
                 [selectedTaskId]: { secondsRemaining: breakSeconds, totalSeconds: breakSeconds, mode: 'break', isRunning: false },
@@ -207,14 +220,14 @@ function TimerCard({
 
           return {
             ...prev,
-            [selectedTaskId]: { ...current, secondsRemaining: current.secondsRemaining - 1 },
+            [selectedTaskId]: { ...current, secondsRemaining: current.secondsRemaining - elapsedSeconds },
           }
         })
 
-        if (shouldPlayRingtone) {
+        if (finished) {
           playRingtone()
         }
-        if (shouldRecordPomodoro) {
+        if (finishedWork) {
           onPomodoroComplete(selectedTaskId)
         }
         return
@@ -228,7 +241,7 @@ function TimerCard({
           isRunning: true,
         }
 
-        if (activeTimer.secondsRemaining <= 1) {
+        if (activeTimer.secondsRemaining <= elapsedSeconds) {
           playRingtone()
           if (activeTimer.mode === 'work') {
             return {
@@ -249,12 +262,18 @@ function TimerCard({
 
         return {
           ...activeTimer,
-          secondsRemaining: activeTimer.secondsRemaining - 1,
+          secondsRemaining: activeTimer.secondsRemaining - elapsedSeconds,
         }
       })
-    }, 1000)
+    }
 
-    return () => window.clearInterval(timerId)
+    const timerId = window.setInterval(tick, 1000)
+    document.addEventListener('visibilitychange', tick)
+
+    return () => {
+      window.clearInterval(timerId)
+      document.removeEventListener('visibilitychange', tick)
+    }
   }, [
     timer.isRunning,
     hasSelection,
