@@ -471,6 +471,29 @@ function TaskCard({
     }
   }
 
+  const estimateStepper = (
+        <div className="task-form__stepper">
+          <button
+            type="button"
+            className="task-form__stepper-button"
+            aria-label="Decrease estimated pomodoros"
+            // Decrement by one (clamped at minimum 1).
+            onClick={decrementPomodoros}
+          >
+            ▼
+          </button>
+          <button
+            type="button"
+            className="task-form__stepper-button"
+            aria-label="Increase estimated pomodoros"
+            // Increment by one using the up control.
+            onClick={incrementPomodoros}
+          >
+            ▲
+          </button>
+        </div>
+  )
+
   return (
     <section className="task-card" aria-label="Task card">
       {completedTaskPrompt && (
@@ -656,6 +679,7 @@ function TaskCard({
                 onFocus={(event) => event.target.select()}
                 aria-label="Estimated pomodoros"
               />
+              {estimateStepper}
             </div>
           ) : (
             <div className="task-form__pomodoro-row">
@@ -669,26 +693,7 @@ function TaskCard({
                 onChange={handlePomodoroInput}
               />
 
-              <div className="task-form__stepper">
-                <button
-                  type="button"
-                  className="task-form__stepper-button"
-                  aria-label="Decrease estimated pomodoros"
-                  // Decrement by one (clamped at minimum 1).
-                  onClick={decrementPomodoros}
-                >
-                  ▼
-                </button>
-                <button
-                  type="button"
-                  className="task-form__stepper-button"
-                  aria-label="Increase estimated pomodoros"
-                  // Increment by one using the up control.
-                  onClick={incrementPomodoros}
-                >
-                  ▲
-                </button>
-              </div>
+              {estimateStepper}
             </div>
           )}
 

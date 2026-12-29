@@ -15,7 +15,6 @@ function ProgressSummaryCard({
   isTimerPaused = true,
   scope,
   onScopeChange,
-  scopeDescription,
 }) {
   const [now, setNow] = useState(new Date())
 
@@ -52,9 +51,6 @@ function ProgressSummaryCard({
           <button type="button" aria-pressed={scope === 'all'} onClick={() => onScopeChange('all')}>All tasks</button>
         </div>
       </div>
-      {scopeDescription && (
-        <p className="progress-summary-card__showing" aria-live="polite">{scopeDescription}</p>
-      )}
 
       <div className="progress-summary-card__row">
         <p className="progress-summary-card__label">Progress</p>

@@ -235,7 +235,6 @@
 .progress-summary-card__switch { display: flex; padding: 3px; gap: 3px; border-radius: 999px; background: #d9cdc7; }
 .progress-summary-card__switch button { border: 0; border-radius: 999px; padding: 7px 13px; background: transparent; color: #625550; font: 700 12px 'DM Sans', sans-serif; white-space: nowrap; cursor: pointer; }
 .progress-summary-card__switch button[aria-pressed="true"] { background: #554a46; color: #fff; }
-.progress-summary-card__showing { margin: -8px 0 18px; color: #756d69; font-size: 13px; overflow-wrap: anywhere; }
 
 @media (max-width: 700px) {
   .workspace-header { margin-bottom: 20px; }
