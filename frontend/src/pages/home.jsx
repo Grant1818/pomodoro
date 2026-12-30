@@ -118,7 +118,7 @@ function Home()
     <main className="home-page">
       <header className="workspace-header">
         <div className="workspace-header__brand"><span className="workspace-header__mark" aria-hidden="true"></span> POMODORO<span className="workspace-header__period">.</span></div>
-        <span className="workspace-header__label">A LITTLE STRUCTURE. A LOT MORE FOCUS.</span>
+        <span className="workspace-header__label">A LITTLE STRUCTURE.</span>
       </header>
       <div className="home-page__content">
         <TimerCard
